@@ -72,27 +72,28 @@ export function Navbar({
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-2xl dark:border-white/[0.08] dark:bg-black/80">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:h-16 sm:gap-3 sm:px-6">
         {/* Brand */}
         <button
           onClick={() => onNavigate({ view: 'catalog' })}
-          className="group flex shrink-0 items-center gap-2.5 text-left"
+          className="group flex shrink-0 items-center gap-2 text-left sm:gap-2.5"
         >
           <BrandLogo />
           <div className="leading-none">
-            <div className="font-display text-[15px] font-bold tracking-tight text-slate-900 dark:text-white">
+            <div className="font-display text-sm font-bold tracking-tight text-slate-900 dark:text-white sm:text-[15px]">
               Code<span className="text-[#24cfa6]">Studio</span>
             </div>
-            <div className="mt-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-slate-500 dark:text-zinc-500">
+            <div className="mt-0.5 hidden text-[10px] font-medium uppercase tracking-[0.14em] text-slate-500 dark:text-zinc-500 sm:block">
               Learn · Build
             </div>
           </div>
         </button>
 
-        {/* Global Search Trigger */}
+        {/* Global Search Trigger (full bar on sm+, compact button on phone) */}
         <button
           onClick={onOpenSearch}
-          className="group flex max-w-md flex-1 items-center justify-between gap-3 rounded-xl border border-slate-200/90 bg-slate-100/70 px-3.5 py-2 text-sm text-slate-500 transition hover:border-[#24cfa6]/60 hover:bg-white dark:border-white/10 dark:bg-[#0e0e0e] dark:text-zinc-400 dark:hover:border-[#24cfa6]/50 dark:hover:bg-[#141414]"
+          aria-label="Search lessons"
+          className="group hidden max-w-md flex-1 items-center justify-between gap-3 rounded-xl border border-slate-200/90 bg-slate-100/70 px-3.5 py-2 text-sm text-slate-500 transition hover:border-[#24cfa6]/60 hover:bg-white dark:border-white/10 dark:bg-[#0e0e0e] dark:text-zinc-400 dark:hover:border-[#24cfa6]/50 dark:hover:bg-[#141414] sm:flex"
         >
           <span className="flex items-center gap-2 truncate">
             <Search className="h-4 w-4 shrink-0 text-slate-400 transition-colors group-hover:text-[#24cfa6]" />
@@ -100,13 +101,22 @@ export function Navbar({
               Search {totalLessons > 0 ? formatNumber(totalLessons) : '36k+'} lessons...
             </span>
           </span>
-          <kbd className="hidden shrink-0 rounded-md border border-slate-300/80 bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 dark:border-white/10 dark:bg-black dark:text-zinc-400 sm:inline-block">
+          <kbd className="hidden shrink-0 rounded-md border border-slate-300/80 bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 dark:border-white/10 dark:bg-black dark:text-zinc-400 md:inline-block">
             Ctrl K
           </kbd>
         </button>
 
         {/* Right Actions */}
         <div className="flex items-center gap-1.5 sm:gap-2.5">
+          {/* Compact Search Icon on Mobile */}
+          <button
+            onClick={onOpenSearch}
+            aria-label="Search lessons"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition active:scale-95 dark:border-white/10 dark:bg-[#0e0e0e] dark:text-zinc-300 sm:hidden"
+          >
+            <Search className="h-4 w-4" />
+          </button>
+
           <nav className="hidden items-center gap-1 sm:flex">
             <button
               onClick={() => onNavigate({ view: 'catalog' })}
@@ -150,9 +160,18 @@ export function Navbar({
           <button
             onClick={() => onNavigate({ view: 'library' })}
             aria-label="Open Library"
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition hover:bg-slate-100 dark:border-white/10 dark:text-zinc-300 dark:hover:bg-white/5 sm:hidden"
+            className={`relative flex h-9 w-9 items-center justify-center rounded-xl border transition active:scale-95 sm:hidden ${
+              isLibrary
+                ? 'border-[#24cfa6]/50 bg-[#24cfa6]/15 text-[#24cfa6]'
+                : 'border-slate-200 text-slate-600 dark:border-white/10 dark:bg-[#0e0e0e] dark:text-zinc-300'
+            }`}
           >
             <Bookmark className="h-4 w-4" />
+            {(bookmarkCount > 0 || completedCount > 0) && (
+              <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#24cfa6] px-1 text-[9px] font-bold text-black">
+                {bookmarkCount > 0 ? bookmarkCount : completedCount}
+              </span>
+            )}
           </button>
 
           <button

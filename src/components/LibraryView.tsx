@@ -96,16 +96,16 @@ export function LibraryView({
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="grid grid-cols-2 items-center gap-2 sm:flex">
           <button
             onClick={handleExport}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 transition hover:border-[#24cfa6]/50 dark:border-white/10 dark:bg-[#0e0e0e] dark:text-zinc-200 dark:hover:bg-white/5 sm:py-2"
           >
             <Download className="h-3.5 w-3.5" /> Export JSON
           </button>
           <button
             onClick={() => fileRef.current?.click()}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#2ee6b9]"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#24cfa6] px-3.5 py-2.5 text-xs font-bold text-black shadow-sm transition hover:bg-[#2ee6b9] sm:py-2"
           >
             <Upload className="h-3.5 w-3.5" /> Import JSON
           </button>
@@ -126,8 +126,8 @@ export function LibraryView({
       )}
 
       {/* Tabs */}
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3 dark:border-zinc-800">
-        <div className="flex flex-wrap gap-2">
+      <div className="mt-6 flex flex-col gap-3 border-b border-slate-200 pb-3 dark:border-white/10 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <div className="no-scrollbar -mx-4 flex flex-nowrap gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
           {[
             { id: 'progress', label: `Progress (${inProgressBatches.length})`, icon: CheckCircle2 },
             { id: 'bookmarks', label: `Saved (${bookmarks.length})`, icon: Bookmark },
@@ -137,10 +137,10 @@ export function LibraryView({
             <button
               key={item.id}
               onClick={() => setTab(item.id as typeof tab)}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
                 tab === item.id
                   ? 'bg-[#24cfa6] text-black shadow-sm shadow-[#24cfa6]/20'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-[#0e0e0e] dark:text-zinc-300 dark:hover:bg-white/10'
               }`}
             >
               <item.icon className="h-3.5 w-3.5" />

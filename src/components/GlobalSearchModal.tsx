@@ -91,63 +91,66 @@ export function GlobalSearchModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/70 p-4 pt-[8vh] backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/80 p-2 pt-3 backdrop-blur-sm sm:p-4 sm:pt-[8vh]"
       onClick={onClose}
     >
       <div
-        className="flex max-h-[80vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-white/15 dark:bg-black"
+        className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-white/15 dark:bg-[#0a0a0a] sm:max-h-[80vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Search Input */}
-        <div className="flex items-center gap-3 border-b border-slate-200 px-4 py-3.5 dark:border-white/10">
-          <Search className="h-5 w-5 shrink-0 text-[#24cfa6]" />
+        <div className="flex items-center gap-2.5 border-b border-slate-200 px-3.5 py-3 dark:border-white/10 sm:gap-3 sm:px-4 sm:py-3.5">
+          <Search className="h-4 w-4 shrink-0 text-[#24cfa6] sm:h-5 sm:w-5" />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search any batch, topic, or lesson (e.g. Binary Search, React, MongoDB)..."
-            className="w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-white"
+            placeholder="Search batch, topic, or lesson..."
+            className="w-full min-w-0 bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-white"
           />
           {loadingIndex && <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[#24cfa6]" />}
           {query && (
             <button
               onClick={() => setQuery('')}
-              className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+              aria-label="Clear search query"
+              className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/10 dark:hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>
           )}
           <button
             onClick={onClose}
-            className="rounded-md border border-slate-200 px-2 py-0.5 font-mono text-[11px] text-slate-500 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800"
+            aria-label="Close search"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-slate-200 text-slate-500 hover:bg-slate-100 dark:border-white/10 dark:text-zinc-400 dark:hover:bg-white/10 sm:h-auto sm:w-auto sm:px-2 sm:py-0.5 sm:font-mono sm:text-[11px]"
           >
-            ESC
+            <X className="h-4 w-4 sm:hidden" />
+            <span className="hidden sm:inline">ESC</span>
           </button>
         </div>
 
         {/* Filter Chips */}
-        <div className="flex items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/70 px-4 py-2 dark:border-white/10/70 dark:bg-slate-950/40">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/70 px-3 py-2 dark:border-white/[0.08] dark:bg-black/60 sm:px-4">
           <div className="flex items-center gap-1.5">
             {(['all', 'video', 'pdf'] as const).map((t) => (
               <button
                 key={t}
                 onClick={() => setTypeFilter(t)}
-                className={`rounded-lg px-2.5 py-1 text-xs font-medium capitalize transition ${
+                className={`rounded-lg px-2.5 py-1 text-xs font-semibold capitalize transition ${
                   typeFilter === t
                     ? 'bg-[#24cfa6] text-black'
-                    : 'text-slate-600 hover:bg-slate-200/70 dark:text-slate-400 dark:hover:bg-slate-800'
+                    : 'text-slate-600 hover:bg-slate-200/70 dark:text-zinc-400 dark:hover:bg-white/10'
                 }`}
               >
-                {t === 'all' ? 'All Lessons' : t === 'pdf' ? 'PDFs Only' : 'Videos Only'}
+                {t === 'all' ? 'All' : t === 'pdf' ? 'PDFs' : 'Videos'}
               </button>
             ))}
           </div>
-          <span className="text-[11px] text-slate-500">
+          <span className="text-[11px] text-slate-500 dark:text-zinc-500">
             {index
-              ? `${formatNumber(index.length)} lessons indexed`
+              ? `${formatNumber(index.length)} indexed`
               : loadingIndex
-              ? 'Loading lesson index...'
+              ? 'Loading index...'
               : 'Ready'}
           </span>
         </div>
@@ -167,7 +170,7 @@ export function GlobalSearchModal({
                       onSelectBatch(b.batchId);
                       onClose();
                     }}
-                    className="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left transition hover:bg-slate-100 dark:hover:bg-slate-800/80"
+                    className="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left transition hover:bg-slate-100 dark:hover:bg-white/[0.06]"
                   >
                     <div className="flex min-w-0 items-center gap-3">
                       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#24cfa6]/15 text-[#24cfa6]">
@@ -221,7 +224,7 @@ export function GlobalSearchModal({
                           onSelectLesson(batchId, lessonId);
                           onClose();
                         }}
-                        className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition hover:bg-slate-100 dark:hover:bg-slate-800/80"
+                        className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition hover:bg-slate-100 dark:hover:bg-white/[0.06]"
                       >
                         {isPdf ? (
                           <FileText className="h-4 w-4 shrink-0 text-amber-500" />
