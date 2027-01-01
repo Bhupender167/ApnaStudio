@@ -166,10 +166,13 @@ export function StudioView({
     }
   }, [userState.playbackSpeed, activeRef?.lesson.id]);
 
-  const selectLesson = (lessonId: string, moduleIdx?: number) => {
+  const selectLesson = (lessonId: string, moduleIdx?: number, scrollTop = false) => {
     setActiveLessonId(lessonId);
     if (moduleIdx !== undefined) {
       setExpandedModules((prev) => ({ ...prev, [moduleIdx]: true }));
+    }
+    if (scrollTop && window.innerWidth < 1024) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
@@ -239,7 +242,7 @@ export function StudioView({
         <h2 className="mt-3 text-lg font-bold text-slate-900 dark:text-white">{error}</h2>
         <button
           onClick={onBack}
-          className="mt-5 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-[#2ee6b9]"
+          className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#24cfa6] px-4 py-2 text-sm font-bold text-black hover:bg-[#2ee6b9]"
         >
           <ArrowLeft className="h-4 w-4" /> Back to Catalog
         </button>
@@ -264,63 +267,60 @@ export function StudioView({
   return (
     <div className="flex min-h-[calc(100vh-4rem)] flex-col bg-slate-50 dark:bg-black">
       {/* Studio Sub-Header */}
-      <div className="border-b border-slate-200/80 bg-white/90 px-4 py-2.5 backdrop-blur-xl dark:border-white/10 dark:bg-black/90 sm:px-6">
-        <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-4">
-          <div className="flex min-w-0 items-center gap-3">
+      <div className="border-b border-slate-200/80 bg-white/90 px-3 py-2 backdrop-blur-xl dark:border-white/10 dark:bg-black/90 sm:px-6 sm:py-2.5">
+        <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-2.5 sm:gap-4">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <button
               onClick={onBack}
-              className="flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+              className="flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 px-2.5 text-xs font-semibold text-slate-700 transition hover:border-[#24cfa6]/50 hover:bg-slate-100 dark:border-white/10 dark:bg-[#0e0e0e] dark:text-zinc-200 dark:hover:bg-white/10 sm:h-auto sm:py-1.5"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">All Batches</span>
             </button>
             <div className="min-w-0">
-              <h1 className="truncate text-sm font-bold text-slate-900 dark:text-white">
+              <h1 className="truncate font-display text-sm font-bold text-slate-900 dark:text-white">
                 {cleanBatchTitle(batch.batchName)}
               </h1>
-              <div className="flex items-center gap-2 text-[11px] text-slate-500 dark:text-zinc-400">
-                <span>{batch.category}</span>
-                <span>·</span>
+              <div className="flex items-center gap-1.5 truncate text-[11px] text-slate-500 dark:text-zinc-400">
+                <span className="hidden sm:inline">{batch.category}</span>
+                <span className="hidden sm:inline">·</span>
                 <span className="font-semibold text-[#0f9b78] dark:text-[#24cfa6]">
-                  {batchCompletedCount}/{batch.totalLessons} completed (
-                  {Math.round(batchProgressPct)}%)
+                  {batchCompletedCount}/{batch.totalLessons} done ({Math.round(batchProgressPct)}%)
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
-            <div className="hidden items-center gap-2 md:flex">
-              <div className="h-2 w-32 overflow-hidden rounded-full bg-slate-200 dark:bg-zinc-800">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#24cfa6] to-[#2ee6b9] transition-all"
-                  style={{ width: `${batchProgressPct}%` }}
-                />
-              </div>
-              {batchCompletedCount > 0 && (
-                <button
-                  onClick={() => onResetBatchProgress(batch.batchId)}
-                  title="Reset batch progress"
-                  aria-label="Reset batch progress"
-                  className="flex h-6 w-6 items-center justify-center rounded-lg border border-slate-200 text-slate-400 transition hover:border-rose-400/50 hover:bg-rose-500/15 hover:text-rose-500 dark:border-zinc-700"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              )}
+          <div className="flex shrink-0 items-center gap-2">
+            <div className="hidden h-2 w-32 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10 md:block">
+              <div
+                className="h-full rounded-full bg-[#24cfa6] transition-all"
+                style={{ width: `${batchProgressPct}%` }}
+              />
             </div>
+            {batchCompletedCount > 0 && (
+              <button
+                onClick={() => onResetBatchProgress(batch.batchId)}
+                title="Reset batch progress"
+                aria-label="Reset batch progress"
+                className="flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 text-slate-400 transition hover:border-rose-400/50 hover:bg-rose-500/15 hover:text-rose-400 dark:border-white/10 dark:bg-[#0e0e0e] sm:h-7 sm:w-7"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
             <button
               onClick={() => setSidebarOpen((v) => !v)}
-              className="flex items-center gap-1.5 rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+              className="flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 px-2.5 text-xs font-semibold text-slate-700 transition hover:border-[#24cfa6]/50 hover:bg-slate-100 dark:border-white/10 dark:bg-[#0e0e0e] dark:text-zinc-200 dark:hover:bg-white/10 sm:h-auto sm:py-1.5"
             >
               {sidebarOpen ? (
                 <>
                   <PanelRightClose className="h-4 w-4" />
-                  <span className="hidden sm:inline">Hide Curriculum</span>
+                  <span className="hidden sm:inline">Hide Segments</span>
                 </>
               ) : (
                 <>
                   <PanelRightOpen className="h-4 w-4" />
-                  <span className="hidden sm:inline">Curriculum</span>
+                  <span className="hidden sm:inline">Segments</span>
                 </>
               )}
             </button>
@@ -331,9 +331,9 @@ export function StudioView({
       {/* Main Split Workspace */}
       <div className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col lg:flex-row">
         {/* Left Theater Column */}
-        <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-6">
+        <div className="flex min-w-0 flex-1 flex-col p-3 sm:p-6">
           {/* Video or PDF Player */}
-          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-black shadow-2xl dark:border-zinc-800">
+          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-black shadow-2xl dark:border-white/10">
             {lesson.k === 'video' ? (
               lesson.vid?.src ? (
                 <div className="relative">
@@ -347,30 +347,17 @@ export function StudioView({
                     playsInline
                     preload="metadata"
                     onContextMenu={(e) => e.preventDefault()}
-                    onLoadStart={() => setMediaLoading(true)}
-                    onCanPlay={() => setMediaLoading(false)}
-                    onWaiting={() => setMediaLoading(true)}
-                    onPlaying={() => setMediaLoading(false)}
                     onTimeUpdate={handleVideoTimeUpdate}
                     onEnded={handleVideoEnded}
                     onLoadedMetadata={() => {
-                      setMediaLoading(false);
                       if (videoRef.current) {
                         videoRef.current.playbackRate = userState.playbackSpeed;
                       }
                     }}
                     className="aspect-video w-full bg-black"
                   />
-                  {mediaLoading && (
-                    <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/50 backdrop-blur-[1px]">
-                      <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-black/80 px-3.5 py-2 text-xs font-semibold text-white">
-                        <Loader2 className="h-4 w-4 animate-spin text-[#24cfa6]" />
-                        Loading video...
-                      </div>
-                    </div>
-                  )}
                   {resumeBanner && (
-                    <div className="absolute left-3 top-3 flex items-center gap-2 rounded-xl border border-white/15 bg-zinc-950/90 px-3 py-1.5 text-xs text-white shadow-lg backdrop-blur-md">
+                    <div className="absolute left-3 top-3 flex items-center gap-2 rounded-xl border border-white/15 bg-black/90 px-3 py-1.5 text-xs text-white shadow-lg backdrop-blur-md">
                       <span>Resume from {formatSeconds(resumeBanner)}?</span>
                       <button
                         onClick={() => {
@@ -380,7 +367,7 @@ export function StudioView({
                           }
                           setResumeBanner(null);
                         }}
-                        className="rounded-md bg-indigo-600 px-2 py-0.5 font-semibold hover:bg-[#2ee6b9]"
+                        className="rounded-md bg-[#24cfa6] px-2 py-0.5 font-bold text-black hover:bg-[#2ee6b9]"
                       >
                         Resume
                       </button>
@@ -605,19 +592,19 @@ export function StudioView({
             <div className="p-5">
               {activeTab === 'overview' && (
                 <div className="grid grid-cols-1 gap-3.5 text-xs sm:grid-cols-3">
-                  <div className="rounded-xl border border-slate-100 bg-slate-50 p-3.5 dark:border-zinc-800 dark:bg-zinc-950/60">
+                  <div className="rounded-xl border border-slate-100 bg-slate-50 p-3.5 dark:border-white/[0.08] dark:bg-black/70">
                     <div className="font-medium text-slate-400">Batch</div>
                     <div className="mt-1 truncate font-bold text-slate-800 dark:text-zinc-100">
                       {cleanBatchTitle(batch.batchName)}
                     </div>
                   </div>
-                  <div className="rounded-xl border border-slate-100 bg-slate-50 p-3.5 dark:border-zinc-800 dark:bg-zinc-950/60">
+                  <div className="rounded-xl border border-slate-100 bg-slate-50 p-3.5 dark:border-white/[0.08] dark:bg-black/70">
                     <div className="font-medium text-slate-400">Learning Track</div>
                     <div className="mt-1 truncate font-bold text-slate-800 dark:text-zinc-100">
                       {batch.learningTrack}
                     </div>
                   </div>
-                  <div className="rounded-xl border border-slate-100 bg-slate-50 p-3.5 dark:border-zinc-800 dark:bg-zinc-950/60">
+                  <div className="rounded-xl border border-slate-100 bg-slate-50 p-3.5 dark:border-white/[0.08] dark:bg-black/70">
                     <div className="font-medium text-slate-400">Status</div>
                     <div
                       className={`mt-1 font-bold capitalize ${
@@ -657,7 +644,7 @@ export function StudioView({
                     onChange={(e) => onSaveNote(lesson.id, e.target.value)}
                     rows={6}
                     placeholder="Write timestamps, key takeaways, code snippets, or doubts to revisit..."
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-[#24cfa6] focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-[#24cfa6] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-black dark:text-zinc-100"
                   />
                 </div>
               )}
@@ -690,10 +677,20 @@ export function StudioView({
           </div>
         </div>
 
-        {/* Right Curriculum Sidebar */}
+        {/* Right Curriculum Sidebar / Mobile Course Segments */}
         {sidebarOpen && (
-          <aside className="flex w-full shrink-0 flex-col border-t border-slate-200 bg-white dark:border-white/10 dark:bg-black lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:w-[376px] lg:border-l lg:border-t-0">
-            <div className="border-b border-slate-200 p-3.5 dark:border-zinc-800">
+          <aside className="mx-3 mb-6 flex w-[calc(100%-1.5rem)] shrink-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-[#0a0a0a] sm:mx-6 lg:sticky lg:top-16 lg:mx-0 lg:mb-0 lg:h-[calc(100vh-4rem)] lg:w-[380px] lg:rounded-none lg:border-b-0 lg:border-l lg:border-r-0 lg:border-t-0">
+            {/* Segments Header */}
+            <div className="border-b border-slate-200 px-3.5 py-3 dark:border-white/10">
+              <div className="mb-2.5 flex items-center justify-between">
+                <h3 className="font-display text-sm font-bold text-slate-900 dark:text-white">
+                  Course Segments
+                </h3>
+                <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500 dark:bg-white/[0.06] dark:text-zinc-400">
+                  {batch.totalModules} modules · {formatNumber(batch.totalLessons)} lessons
+                </span>
+              </div>
+
               <div className="relative">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
                 <input
@@ -701,7 +698,7 @@ export function StudioView({
                   value={sidebarQuery}
                   onChange={(e) => setSidebarQuery(e.target.value)}
                   placeholder="Search lessons in this batch..."
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-8 pr-7 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#24cfa6] focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-8 pr-7 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#24cfa6] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-[#121212] dark:text-zinc-100"
                 />
                 {sidebarQuery && (
                   <button
@@ -714,15 +711,15 @@ export function StudioView({
                 )}
               </div>
 
-              <div className="mt-2.5 flex items-center gap-1">
+              <div className="mt-2.5 grid grid-cols-5 gap-1">
                 {(['all', 'video', 'pdf', 'done', 'saved'] as const).map((f) => (
                   <button
                     key={f}
                     onClick={() => setSidebarFilter(f)}
-                    className={`flex-1 rounded-lg py-1.5 text-[10px] font-bold capitalize transition ${
+                    className={`rounded-lg py-1.5 text-[10px] font-bold capitalize transition ${
                       sidebarFilter === f
                         ? 'bg-[#24cfa6] text-black shadow-sm'
-                        : 'bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700'
+                        : 'bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-white/[0.06] dark:text-zinc-400 dark:hover:bg-white/10'
                     }`}
                   >
                     {f}
@@ -731,13 +728,13 @@ export function StudioView({
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-2.5">
+            <div className="max-h-[65vh] flex-1 overflow-y-auto p-2.5 lg:max-h-none">
               {filteredModules.length === 0 ? (
                 <div className="py-10 text-center text-xs text-slate-500">
                   No lessons match your filter.
                 </div>
               ) : (
-                <div className="space-y-2">
+                <div className="space-y-2.5">
                   {filteredModules.map(({ mod, mIdx, lessons }) => {
                     const isOpen =
                       sidebarQuery.trim().length > 0 ||
@@ -748,17 +745,20 @@ export function StudioView({
                     return (
                       <div
                         key={mod.id}
-                        className="overflow-hidden rounded-xl border border-slate-200/80 bg-slate-50/60 dark:border-zinc-800/80 dark:bg-zinc-950/35"
+                        className="overflow-hidden rounded-xl border border-slate-200/80 bg-slate-50/70 dark:border-white/[0.08] dark:bg-[#101010]"
                       >
                         <button
                           onClick={() =>
                             setExpandedModules((prev) => ({ ...prev, [mIdx]: !isOpen }))
                           }
-                          className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left transition hover:bg-slate-100 dark:hover:bg-zinc-800/60"
+                          className="flex w-full items-center gap-3 px-3 py-3 text-left transition hover:bg-slate-100 dark:hover:bg-white/[0.04]"
                         >
+                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-200/80 font-mono text-[11px] font-bold text-slate-700 dark:bg-white/[0.07] dark:text-[#24cfa6]">
+                            {String(mod.order).padStart(2, '0')}
+                          </span>
                           <div className="min-w-0 flex-1">
-                            <div className="truncate text-xs font-bold text-slate-800 dark:text-zinc-100">
-                              {mod.order}. {mod.name}
+                            <div className="break-words text-xs font-bold leading-snug text-slate-900 dark:text-zinc-100">
+                              {mod.name}
                             </div>
                             <div className="mt-0.5 text-[10px] font-medium text-slate-500 dark:text-zinc-400">
                               {modDone}/{mod.total} done
@@ -767,13 +767,13 @@ export function StudioView({
                           </div>
                           <ChevronDown
                             className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${
-                              isOpen ? 'rotate-180' : ''
+                              isOpen ? 'rotate-180 text-[#24cfa6]' : ''
                             }`}
                           />
                         </button>
 
                         {isOpen && (
-                          <div className="border-t border-slate-200/60 bg-white dark:border-zinc-800/60 dark:bg-zinc-900/40">
+                          <div className="border-t border-slate-200/70 bg-white dark:border-white/[0.08] dark:bg-black/70">
                             {(() => {
                               const limit = moduleLimits[mIdx] || 30;
                               const visibleLessons = lessons.slice(0, limit);
@@ -781,74 +781,82 @@ export function StudioView({
                               return (
                                 <>
                                   {visibleLessons.map((l) => {
-                              const active = l.id === activeRef.lesson.id;
-                              const done = Boolean(userState.completed[l.id]);
-                              const saved = Boolean(userState.bookmarks[l.id]);
-                              const hasNote = Boolean(userState.notes[l.id]);
+                                    const active = l.id === activeRef.lesson.id;
+                                    const done = Boolean(userState.completed[l.id]);
+                                    const saved = Boolean(userState.bookmarks[l.id]);
+                                    const hasNote = Boolean(userState.notes[l.id]);
 
-                              return (
-                                <div
-                                  key={l.id}
-                                  className={`flex items-start gap-2.5 border-b border-slate-100 px-3 py-2.5 last:border-b-0 dark:border-zinc-800/50 ${
-                                    active
-                                      ? 'border-l-2 border-l-[#24cfa6] bg-[#24cfa6]/10 dark:bg-[#24cfa6]/15'
-                                      : 'hover:bg-slate-50 dark:hover:bg-zinc-800/40'
-                                  }`}
-                                >
-                                  <button
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      onToggleComplete(l.id);
-                                    }}
-                                    aria-label={done ? 'Remove completed status' : 'Mark complete'}
-                                    title={done ? 'Uncheck to delete progress' : 'Mark complete'}
-                                    className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border transition ${
-                                      done
-                                        ? 'border-[#24cfa6] bg-[#24cfa6] text-white hover:border-rose-500 hover:bg-rose-500'
-                                        : 'border-slate-300 hover:border-[#24cfa6] dark:border-zinc-600'
-                                    }`}
-                                  >
-                                    {done && <Check className="h-3 w-3 stroke-[3]" />}
-                                  </button>
-
-                                  <button
-                                    onClick={() => selectLesson(l.id, mIdx)}
-                                    className="flex min-w-0 flex-1 items-start gap-2 text-left"
-                                  >
-                                    {l.k === 'pdf' ? (
-                                      <FileText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
-                                    ) : (
-                                      <PlayCircle
-                                        className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
-                                          active ? 'text-[#24cfa6]' : 'text-slate-400'
-                                        }`}
-                                      />
-                                    )}
-                                    <div className="min-w-0 flex-1">
+                                    return (
                                       <div
-                                        className={`text-xs leading-snug ${
+                                        key={l.id}
+                                        className={`flex items-center gap-2.5 border-b border-slate-100 px-3 py-3 last:border-b-0 dark:border-white/[0.06] ${
                                           active
-                                            ? 'font-bold text-[#0f9b78] dark:text-[#24cfa6]'
-                                            : done
-                                            ? 'text-slate-500 dark:text-zinc-400'
-                                            : 'font-medium text-slate-800 dark:text-zinc-200'
+                                            ? 'border-l-2 border-l-[#24cfa6] bg-[#24cfa6]/10 dark:bg-[#24cfa6]/[0.12]'
+                                            : 'hover:bg-slate-50 dark:hover:bg-white/[0.04]'
                                         }`}
                                       >
-                                        {l.t}
+                                        <button
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            onToggleComplete(l.id);
+                                          }}
+                                          aria-label={
+                                            done ? 'Remove completed status' : 'Mark complete'
+                                          }
+                                          title={
+                                            done ? 'Uncheck to delete progress' : 'Mark complete'
+                                          }
+                                          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition ${
+                                            done
+                                              ? 'border-[#24cfa6] bg-[#24cfa6] text-black hover:border-rose-500 hover:bg-rose-500 hover:text-white'
+                                              : 'border-slate-300 hover:border-[#24cfa6] dark:border-white/20'
+                                          }`}
+                                        >
+                                          {done && <Check className="h-3 w-3 stroke-[3]" />}
+                                        </button>
+
+                                        <button
+                                          onClick={() => selectLesson(l.id, mIdx, true)}
+                                          className="flex min-w-0 flex-1 items-start gap-2.5 text-left"
+                                        >
+                                          {l.k === 'pdf' ? (
+                                            <FileText className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+                                          ) : (
+                                            <PlayCircle
+                                              className={`mt-0.5 h-4 w-4 shrink-0 ${
+                                                active ? 'text-[#24cfa6]' : 'text-slate-400'
+                                              }`}
+                                            />
+                                          )}
+                                          <div className="min-w-0 flex-1">
+                                            <div
+                                              className={`break-words text-xs leading-snug ${
+                                                active
+                                                  ? 'font-bold text-[#0f9b78] dark:text-[#24cfa6]'
+                                                  : done
+                                                  ? 'text-slate-500 dark:text-zinc-400'
+                                                  : 'font-medium text-slate-800 dark:text-zinc-200'
+                                              }`}
+                                            >
+                                              {l.t}
+                                            </div>
+                                            <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] text-slate-400 dark:text-zinc-500">
+                                              <span className="uppercase">{l.k}</span>
+                                              {saved && (
+                                                <span className="text-amber-400">· Saved</span>
+                                              )}
+                                              {hasNote && (
+                                                <span className="text-[#24cfa6]">· Note</span>
+                                              )}
+                                              {l.s === 'unavailable' && (
+                                                <span className="text-rose-400">· Unavailable</span>
+                                              )}
+                                            </div>
+                                          </div>
+                                        </button>
                                       </div>
-                                      <div className="mt-0.5 flex items-center gap-1.5 text-[10px] text-slate-400">
-                                        <span className="uppercase">{l.k}</span>
-                                        {saved && <span className="text-amber-500">· Saved</span>}
-                                        {hasNote && <span className="text-[#24cfa6]">· Note</span>}
-                                        {l.s === 'unavailable' && (
-                                          <span className="text-rose-400">· Unavailable</span>
-                                        )}
-                                      </div>
-                                    </div>
-                                  </button>
-                                </div>
-                              );
-                            })}
+                                    );
+                                  })}
                                   {remaining > 0 && (
                                     <button
                                       onClick={() =>
@@ -857,7 +865,7 @@ export function StudioView({
                                           [mIdx]: limit + 30,
                                         }))
                                       }
-                                      className="flex w-full items-center justify-center border-t border-slate-100 py-2.5 text-xs font-semibold text-[#0f9b78] transition hover:bg-slate-50 dark:border-white/5 dark:text-[#24cfa6] dark:hover:bg-neutral-900"
+                                      className="flex w-full items-center justify-center border-t border-slate-100 py-3 text-xs font-semibold text-[#0f9b78] transition hover:bg-slate-50 dark:border-white/[0.06] dark:text-[#24cfa6] dark:hover:bg-white/[0.04]"
                                     >
                                       Show {Math.min(30, remaining)} more ({remaining} left)
                                     </button>

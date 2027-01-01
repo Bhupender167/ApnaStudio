@@ -172,7 +172,7 @@ export function LibraryView({
       <div className="mt-6">
         {tab === 'progress' &&
           (inProgressBatches.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-300 py-14 text-center text-sm text-slate-500 dark:border-zinc-700">
+            <div className="rounded-2xl border border-dashed border-slate-300 py-14 text-center text-sm text-slate-500 dark:border-white/15">
               Complete any lesson to track your batch progress here.
             </div>
           ) : (
@@ -208,7 +208,7 @@ export function LibraryView({
                           {Math.round(pct)}%
                         </span>
                       </div>
-                      <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-zinc-800">
+                      <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
                         <div
                           className="h-full rounded-full bg-gradient-to-r from-[#24cfa6] to-[#2ee6b9] transition-all"
                           style={{ width: `${Math.max(2, pct)}%` }}
@@ -223,7 +223,7 @@ export function LibraryView({
 
         {tab === 'bookmarks' &&
           (bookmarks.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-300 py-14 text-center text-sm text-slate-500 dark:border-zinc-700">
+            <div className="rounded-2xl border border-dashed border-slate-300 py-14 text-center text-sm text-slate-500 dark:border-white/15">
               No saved lessons yet. Click <strong>Save</strong> inside any lesson to bookmark it.
             </div>
           ) : (
@@ -266,7 +266,7 @@ export function LibraryView({
 
         {tab === 'history' &&
           (userState.history.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-300 py-14 text-center text-sm text-slate-500 dark:border-zinc-700">
+            <div className="rounded-2xl border border-dashed border-slate-300 py-14 text-center text-sm text-slate-500 dark:border-white/15">
               Your recently opened lessons will appear here.
             </div>
           ) : (
@@ -312,7 +312,7 @@ export function LibraryView({
 
         {tab === 'notes' &&
           (noteEntries.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-300 py-14 text-center text-sm text-slate-500 dark:border-zinc-700">
+            <div className="rounded-2xl border border-dashed border-slate-300 py-14 text-center text-sm text-slate-500 dark:border-white/15">
               No personal notes saved yet. Add notes in the <strong>My Notes</strong> tab inside any
               lesson.
             </div>
